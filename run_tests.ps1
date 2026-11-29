@@ -1,6 +1,22 @@
 $ErrorActionPreference = "Stop"
 
-$Gpp = "C:\mingw_14_2_0\mingw64\bin\g++.exe"
+$Glok = "C:\mingw_14_2_0\mingw64\bin\g++.exe"
+$Gpp = "C:\msys64\ucrt64\bin\g++.exe"
+
+if (Test-Path $CiGpp) {
+    $Gpp = $CiGpp
+} 
+elseif (Test-Path $LocalGpp) {
+    $Gpp = $LocalGpp
+} 
+else {
+    $cmd = Get-Command g++ -ErrorAction SilentlyContinue
+    if (-not $cmd) {
+        throw "Nie znaleziono kompilatora g++."
+    }
+    $Gpp = $cmd.Source
+}
+
 $GTestRoot = "..\googletest\googletest"
 $OutExe = "..\test_runner.exe"
 
