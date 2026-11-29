@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 
-$Glok = "C:\mingw_14_2_0\mingw64\bin\g++.exe"
-$Gpp = "C:\msys64\ucrt64\bin\g++.exe"
+$LocalGpp = "C:\mingw_14_2_0\mingw64\bin\g++.exe"
+$CiGpp = "C:\msys64\ucrt64\bin\g++.exe"
 
 if (Test-Path $CiGpp) {
     $Gpp = $CiGpp
