@@ -3,13 +3,16 @@ name: CI
 on:
   push:
     branches: [ "main" ]
+    tags:
+      - "v*"
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
-  build-and-test:
+  test:
     runs-on: windows-latest
+
 
     steps:
       - name: Checkout repository
@@ -35,3 +38,39 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
           }
+
+  package-zip:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout repository at tag
+      uses: actions/checkout@v7
+
+    - name: Setup MSYS2 and MinGW UCRT toolchain
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: UCRT64
+        install: mingw-w64-ucrt-x86_64-gcc
+
+    - name: Build and create zip package
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = "Stop"
+        $env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
+        $Tag = $env:GITHUB_REF_NAME
+        "TAG=$Tag" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+        New-Item -ItemType Directory -Force -Path "..\dist\package" | Out-Null
+
+        Copy-Item -Path "README.md" -Destination "..\dist\package\" -ErrorAction SilentlyContinue
+
+        Compress-Archive -Path "..\dist\package\*" -DestinationPath "..\dist\symul_skrzyz_${Tag}.zip" -Force
+
+    - name: Publish GitHub Release with zip asset
+      uses: softprops/action-gh-release@v3
+      with:
+        files: ../dist/symul_skrzyz_${{ github.ref_name }}.zip
+        fail_on_unmatched_files: true
+        generate_release_notes: true

@@ -11,3 +11,5 @@ Ai stworzenie pierwszych testów do sprawdzenia działania pipeline oraz plik ru
 Zmodyfikowałem plik run_tests.ps1 dodając warunki na odpalanie programu lokalnie oraz nie lokalnie, model językowy podał gdzie znaleźć informacje odnośnie potrzebnej składni. Model następnie pomógł naprawić popełnione błedy w pliku run_tests.ps1.
 
 Model poprawił napisany przeze mnie plik CI.yml. Napisałem CI.yml używając poradnika na "https://docs.github.com/en/actions/tutorials/build-and-test-code/powershell", model wytłumaczył błędy oraz braki a następnie je poprawił.
+
+Model dodał pakowanie do zipa, gdy przejdą testy oraz commit będzie miał nazwie v...
